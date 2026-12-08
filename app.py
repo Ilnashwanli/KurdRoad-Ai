@@ -5,6 +5,8 @@ from ultralytics import YOLO
 import tempfile
 import cv2
 import os
+from detector import process_road_image
+import traceback
 
 st.set_page_config(
     page_title="KurdRoad-AI",
