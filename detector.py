@@ -1,5 +1,54 @@
 from ultralytics import YOLO
 
+import cv2
+import numpy as np
+
+
+def process_road_image(image):
+    """
+    Apply Digital Image Processing to a road image.
+    Returns enhanced, blurred and edge-detected images.
+    """
+
+    # Convert image to OpenCV format if necessary
+    if isinstance(image, bytes):
+        image = cv2.imdecode(
+            np.frombuffer(image, np.uint8),
+            cv2.IMREAD_COLOR
+        )
+
+    if image is None:
+        raise ValueError("Could not read the image.")
+
+    # 1. Image Enhancement
+    lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+    l, a, b = cv2.split(lab)
+
+    clahe = cv2.createCLAHE(
+        clipLimit=2.0,
+        tileGridSize=(8, 8)
+    )
+
+    enhanced_l = clahe.apply(l)
+    enhanced = cv2.merge((enhanced_l, a, b))
+    enhanced = cv2.cvtColor(
+        enhanced, cv2.COLOR_LAB2BGR
+    )
+
+    # 2. Gaussian Blur
+    blurred = cv2.GaussianBlur(
+        enhanced, (5, 5), 0
+    )
+
+    # 3. Canny Edge Detection
+    gray = cv2.cvtColor(
+        blurred, cv2.COLOR_BGR2GRAY
+    )
+
+    edges = cv2.Canny(gray, 50, 150)
+
+    return enhanced, blurred, edges
+
 MODEL_PATH = r"P:\Ai\KurdRoad-Ai\runs\pothole_v1\weights\best.pt"
 
 model = YOLO(MODEL_PATH)
