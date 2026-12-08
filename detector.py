@@ -36,3 +36,4 @@ def detect_potholes(image_path):
         severity = "High"
 
     return result, pothole_count, average_confidence, severity
+
