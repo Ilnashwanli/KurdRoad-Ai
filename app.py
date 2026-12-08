@@ -37,6 +37,50 @@ uploaded_image = st.file_uploader(
     key="image_upload"
 )
 
+
+if uploaded_file is not None:
+
+    try:
+        # Read uploaded image
+        image_bytes = uploaded_file.getvalue()
+
+        # Apply DIP
+        enhanced, blurred, edges = process_road_image(
+            image_bytes
+        )
+
+        st.success("DIP Processing Completed Successfully!")
+
+        # Display DIP results
+        st.subheader("Digital Image Processing Results")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.image(
+                cv2.cvtColor(enhanced, cv2.COLOR_BGR2RGB),
+                caption="Enhanced Image"
+            )
+
+        with col2:
+            st.image(
+                cv2.cvtColor(blurred, cv2.COLOR_BGR2RGB),
+                caption="Gaussian Blur"
+            )
+
+        with col3:
+            st.image(
+                edges,
+                caption="Canny Edge Detection"
+            )
+
+    except Exception as e:
+        st.error(f"DIP Processing Failed: {e}")
+
+        with st.expander("Show Error Details"):
+            st.code(traceback.format_exc())
+
+
 if uploaded_image is not None:
 
     image = Image.open(uploaded_image)
